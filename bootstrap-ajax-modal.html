@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>UniManage - AJAX Modal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: #edf2f7;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #14283f;
+        }
+
+        header {
+            background: #14283f;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .brand span {
+            color: #5eead4;
+        }
+
+        .back-btn {
+            background: #0d9488;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #0f766e;
+            color: white;
+        }
+
+        .page-container {
+            max-width: 1000px;
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .search-input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+        }
+
+        .university-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border-left: 5px solid #0d9488;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            height: 100%;
+            transition: 0.3s;
+        }
+
+        .university-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .university-name {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .rating {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .view-btn {
+            display: block;
+            width: 100%;
+            background: #0d9488;
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .view-btn:hover {
+            background: #0f766e;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: #14283f;
+            color: white;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #0d9488;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        #modalDescription {
+            white-space: pre-wrap;
+        }
+
+        .result-count {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+            font-size: 13px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        Uni<span>Manage</span>
+    </div>
+
+    <a href="list-university.php" class="back-btn">
+        Back to Dashboard
+    </a>
+
+</header>
+
+<div class="page-container">
+
+    <h1>Explore Universities</h1>
+
+    <p class="subtitle">
+        Search and view university information instantly.
+    </p>
+
+    <input type="text"
+           id="search"
+           class="search-input"
+           maxlength="150"
+           aria-label="Search universities"
+           placeholder="Search by name, description, rating, ID or year...">
+
+    <p id="resultCount"
+       class="result-count"
+       aria-live="polite"></p>
+
+    <div id="universityList" class="row g-3"></div>
+
+</div>
+
+<!-- University details modal -->
+
+<div class="modal fade"
+     id="universityModal"
+     tabindex="-1"
+     aria-labelledby="modalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="modalTitle">
+                    University Details
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="detail-label">
+                    University ID
+                </div>
+
+                <div id="modalId"
+                     class="detail-value"></div>
+
+                <div class="detail-label">
+                    University Name
+                </div>
+
+                <div id="modalName"
+                     class="detail-value"></div>
+
+                <div class="detail-label">
+                    Description
+                </div>
+
+                <div id="modalDescription"
+                     class="detail-value"></div>
+
+                <div class="detail-label">
+                    Date Established
+                </div>
+
+                <div id="modalDate"
+                     class="detail-value"></div>
+
+                <div class="detail-label">
+                    Rating
+                </div>
+
+                <div id="modalRating"
+                     class="detail-value"></div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+
+    UniManage | AJAX University Details
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    const search = document.getElementById("search");
+
+    const universityList =
+        document.getElementById("universityList");
+
+    const resultCount =
+        document.getElementById("resultCount");
+
+    const modal = new bootstrap.Modal(
+        document.getElementById("universityModal")
+    );
+
+    let timer;
+    let controller;
+
+    // Load universities using AJAX
+    async function loadUniversities() {
+
+        if (controller) {
+            controller.abort();
+        }
+
+        controller = new AbortController();
+
+        const currentController = controller;
+
+        resultCount.textContent = "Loading universities...";
+
+        try {
+
+            const response = await fetch(
+                "ajax.php?search=" +
+                encodeURIComponent(search.value),
+                {
+                    signal: currentController.signal,
+                    cache: "no-store"
+                }
+            );
+
+            if (response.status === 401) {
+
+                window.location.href = "login-form.php";
+                return;
+
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load universities");
+            }
+
+            const data = await response.json();
+
+            if (currentController !== controller) {
+                return;
+            }
+
+            universityList.replaceChildren();
+
+            resultCount.textContent =
+                data.length + " university record(s) found.";
+
+            data.forEach(function(university) {
+
+                const column = document.createElement("div");
+
+                column.className = "col-md-6 col-lg-4";
+
+                const card = document.createElement("div");
+
+                card.className = "university-card";
+
+                const name = document.createElement("div");
+
+                name.className = "university-name";
+
+                name.textContent = university.university_name;
+
+                const rating = document.createElement("span");
+
+                rating.className = "rating";
+
+                rating.textContent =
+                    "Rating: " + university.rating + "/10";
+
+                const button = document.createElement("button");
+
+                button.className = "view-btn";
+
+                button.textContent = "View Details";
+
+                button.addEventListener("click", function() {
+
+                    showUniversity(university);
+
+                });
+
+                card.appendChild(name);
+                card.appendChild(rating);
+                card.appendChild(button);
+
+                column.appendChild(card);
+
+                universityList.appendChild(column);
+
+            });
+
+            if (data.length === 0) {
+
+                resultCount.textContent =
+                    "No universities found.";
+
+            }
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            universityList.replaceChildren();
+
+            resultCount.textContent =
+                "Unable to load university records.";
+
+        }
+
+    }
+
+    // Display university details in modal
+    function showUniversity(university) {
+
+        document.getElementById("modalId").textContent =
+            university.university_id;
+
+        document.getElementById("modalName").textContent =
+            university.university_name;
+
+        document.getElementById("modalDescription").textContent =
+            university.university_description;
+
+        document.getElementById("modalDate").textContent =
+            university.established_date;
+
+        document.getElementById("modalRating").textContent =
+            university.rating + "/10";
+
+        modal.show();
+
+    }
+
+    // Live search while typing
+    search.addEventListener("input", function() {
+
+        clearTimeout(timer);
+
+        if (controller) {
+            controller.abort();
+        }
+
+        timer = setTimeout(loadUniversities, 300);
+
+    });
+
+    // Load universities when page opens
+    loadUniversities();
+
+</script>
+
+</body>
+
+</html>
